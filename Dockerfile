@@ -2,6 +2,9 @@ FROM node:26-alpine AS build
 RUN apk upgrade --no-cache
 WORKDIR /app
 COPY package*.json ./
+# Two dependencies are local tarballs (file:vendor/*.tgz), so vendor/ has to be
+# in the image before npm install runs, not after.
+COPY vendor ./vendor
 RUN npm install
 COPY . .
 # The build needs dev dependencies; they are removed before the copy below.
