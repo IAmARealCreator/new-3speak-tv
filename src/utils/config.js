@@ -210,40 +210,18 @@ const POST_RC_COST = import.meta.env.VITE_POST_RC_COST
   ? Number(import.meta.env.VITE_POST_RC_COST)
   : null;
 
-// Hive RPC candidate pool — primary first, then fallbacks. Both env vars are
-// optional; leave them unset to use these defaults. VITE_HIVE_API_FALLBACKS is
-// comma- or whitespace-separated.
-const DEFAULT_HIVE_PRIMARY = 'https://api.hive.blog';
-const DEFAULT_HIVE_FALLBACKS = [
-  'https://api.deathwing.me',
-  'https://api.openhive.network',
-  'https://techcoderx.com',
-];
-const parseList = (s) => (s || '')
-  .split(/[\s,]+/)
-  .map((x) => x.trim())
-  .filter(Boolean);
+// Hive RPC candidate pool and the node picked in Settings. They live in
+// utils/hiveNodes.js (a module with no imports) because utils/hiveNode.js is a
+// shared chunk that reads them at init: importing them from this file made the
+// two chunks circular and the app crashed on load. Re-exported here so existing
+// importers of config keep working.
+import {
+  HIVE_KNOWN_NODES,
+  HIVE_NODE_CHOICE,
+  HIVE_NODE_CHOICE_KEY,
+} from './hiveNodes';
 
-// The known nodes Settings offers to pick from.
-const HIVE_KNOWN_NODES = (() => {
-  const primary = import.meta.env.VITE_HIVE_API_URL || DEFAULT_HIVE_PRIMARY;
-  const fallbacks = import.meta.env.VITE_HIVE_API_FALLBACKS
-    ? parseList(import.meta.env.VITE_HIVE_API_FALLBACKS)
-    : DEFAULT_HIVE_FALLBACKS;
-  return [...new Set([primary, ...fallbacks])];
-})();
-
-// A node picked in Settings (a known one or the viewer's own) instead of the
-// automatic choice: it goes first everywhere, the known nodes stay behind it
-// as failover (utils/hiveNode.js). Read once at load; Settings reloads the
-// page after a change.
-export const HIVE_NODE_CHOICE_KEY = 'hive-rpc-node-manual';
-const HIVE_NODE_CHOICE = (() => {
-  try {
-    const v = (typeof localStorage !== 'undefined' && localStorage.getItem(HIVE_NODE_CHOICE_KEY)) || '';
-    return /^https:\/\/[^\s]+$/.test(v) ? v.replace(/\/+$/, '') : null;
-  } catch { return null; }
-})();
+export { HIVE_KNOWN_NODES, HIVE_NODE_CHOICE, HIVE_NODE_CHOICE_KEY };
 
 const HIVE_API_NODES = HIVE_NODE_CHOICE
   ? [...new Set([HIVE_NODE_CHOICE, ...HIVE_KNOWN_NODES])]
