@@ -81,6 +81,9 @@ export function stripContent(value) {
   const out = { ...value };
   for (const key of Object.keys(out)) {
     const current = out[key];
+    // A single post handed over on its own (checker /feeds/spotlight returns
+    // `data.spotlight`, not a list): it is one video, so it goes too.
+    if (isPostLike(current)) { out[key] = null; changed = true; continue; }
     if (LIST_KEYS.includes(key) && Array.isArray(current)) {
       if (current.length) { out[key] = emptyList(); changed = true; }
       continue;
@@ -105,6 +108,7 @@ export function stripAllLists(value) {
   const out = { ...value };
   for (const key of Object.keys(out)) {
     const current = out[key];
+    if (isPostLike(current)) { out[key] = null; changed = true; continue; }
     if (Array.isArray(current)) {
       if (current.length) { out[key] = emptyList(); changed = true; }
       continue;
@@ -232,6 +236,18 @@ export function installContentOff() {
   installed = true;
   installFetch();
   patchXhr();
+  // The home page's Spotlight pages are requested by the inline script in
+  // index.html BEFORE this module runs, so those answers never passed the
+  // patches above (lib/earlyFetch.js hands them straight to the page). Drop
+  // them: the app then asks for its pool itself, and that request is filtered.
+  try { delete globalThis.__early; } catch { /* nothing was warmed */ }
+  // Pools and resolved stream URLs cached by an earlier visit predate the
+  // filter as well (featured-pool-v1 in page/HomeGrouped.jsx, hero-sources-v1
+  // in components/HomeHero/HomeHero.jsx).
+  try {
+    localStorage.removeItem('featured-pool-v1');
+    localStorage.removeItem('hero-sources-v1');
+  } catch { /* storage blocked */ }
   // dhive is patched through a lazy import on purpose. Importing it eagerly from
   // the entry added a dependency edge that changed chunk initialisation order and
   // left utils/hiveNode reading an uninitialised node list, which blanked the app
