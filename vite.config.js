@@ -308,6 +308,15 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
 
+          // axios gets its own chunk. utils/hiveNode.js is a shared chunk (nearly
+          // every lazy route imports it) and it imports axios; while axios lived
+          // in the entry chunk that made entry <-> hiveNode circular, and
+          // hiveNode evaluated first, so `axios.interceptors` was read from an
+          // uninitialised binding and the app crashed with an empty #root.
+          if (/[\\/]node_modules[\\/](axios|follow-redirects)[\\/]/.test(id)) {
+            return "vendor-axios";
+          }
+
           // Hive chain + the elliptic-curve/crypto primitives it pulls in,
           // plus the node polyfills that only exist to satisfy them.
           if (
