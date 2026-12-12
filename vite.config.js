@@ -294,8 +294,16 @@ export default defineConfig({
     // leaving #root empty. Without the preload links the browser discovers the
     // same chunks through the import graph, in smaller waves.
     modulePreload: false,
+    // One stylesheet instead of ~20 per-component CSS files: every one of them was
+    // a separate startup request, and the deployed host rejects a first load that
+    // asks for too many at once (429), which left #root empty.
+    cssCodeSplit: false,
     rollupOptions: {
       output: {
+        // Merge the many tiny shared chunks (the build produced ~50 eagerly loaded
+        // JS files) so a first page load needs far fewer requests. Dynamic-import
+        // boundaries are respected, so lazy routes still load on demand.
+        experimentalMinChunkSize: 120000,
         // Translation chunks (src/locales/<lang>/*.json, lazy-loaded per language)
         // get their own folder so the PWA precache can skip them (globIgnores above).
         chunkFileNames: (chunk) => (
