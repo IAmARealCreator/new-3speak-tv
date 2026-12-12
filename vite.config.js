@@ -323,6 +323,16 @@ export default defineConfig({
         // React is deliberately NOT split: `resolve.dedupe` above exists
         // because this graph is sensitive to React resolving through more than
         // one path, so it stays where it is.
+        // Merge the shared app utilities into ONE chunk. Rollup split them into
+        // dozens of tiny chunks (urls, toast, LazyMount, i18nInstance, ...) and a
+        // first page load needed ~83 of them; the deployed host rate limits that
+        // burst and rejects the tail with 429, which breaks the module graph and
+        // leaves #root empty. These modules are already loaded eagerly by the
+        // shell, so grouping them costs no extra bytes — just far fewer requests.
+        manualChunks(id) {
+          if (id.includes("node_modules")) return;
+          if (/[\\/]src[\\/](utils|lib|hooks)[\\/]/.test(id)) return "app-shared";
+        },
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
 
