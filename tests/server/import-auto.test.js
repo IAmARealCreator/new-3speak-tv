@@ -66,7 +66,7 @@ beforeAll(async () => {
     audioTypes: batchModule.AUDIO_TYPES,
     maxDurationS: 4 * 3600,
   })
-  await new Promise((r) => { server = app.listen(0, '127.0.0.1', r) })
+  await new Promise((r) => { server = app.listen(0, '0.0.0.0', r) })
   base = `http://127.0.0.1:${server.address().port}`
 })
 
@@ -276,7 +276,7 @@ describe('a store that cannot be opened', () => {
       audioTypes: require('../../server/import-batch.cjs').AUDIO_TYPES,
       connectStore: () => Promise.reject(new Error('Mongo is down')),
     })
-    const srv = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)) })
+    const srv = await new Promise((r) => { const s = app.listen(0, '0.0.0.0', () => r(s)) })
     try {
       const url = `http://127.0.0.1:${srv.address().port}/api/yt-import/auto`
       const got = await fetch(url)

@@ -59,7 +59,7 @@ beforeAll(async () => {
     const f = files[req.params.id] || { type: 'audio/mpeg', body: Buffer.from('ID3 fake audio') }
     res.set('Content-Type', f.type).send(f.body)
   })
-  await new Promise((r) => { checker = stub.listen(0, '127.0.0.1', r) })
+  await new Promise((r) => { checker = stub.listen(0, '0.0.0.0', r) })
 
   work = fs.mkdtempSync(path.join(os.tmpdir(), 'yt-import-rss-'))
   // A real M4A for episode 2, and a FLAC the feed calls an MP3 for episode 1.
@@ -82,7 +82,7 @@ beforeAll(async () => {
   importer.mountYoutubeImport(app, {
     resolveUser: async (req) => req.headers['x-test-user'] || null,
   })
-  await new Promise((r) => { server = app.listen(0, '127.0.0.1', r) })
+  await new Promise((r) => { server = app.listen(0, '0.0.0.0', r) })
   base = `http://127.0.0.1:${server.address().port}`
 })
 

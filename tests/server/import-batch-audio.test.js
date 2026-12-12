@@ -37,7 +37,7 @@ beforeAll(async () => {
       res.end(JSON.stringify({ success: true, permlink: 'aud123', playUrl: 'http://audio.example/play?a=aud123' }))
     })
   })
-  await new Promise((r) => stub.listen(0, '127.0.0.1', r))
+  await new Promise((r) => stub.listen(0, '0.0.0.0', r))
   process.env.AUDIO_API_URL = `http://127.0.0.1:${stub.address().port}`
   process.env.AUDIO_API_KEY = 'audio-test-key'
   process.env.CHECKER_URL = process.env.AUDIO_API_URL

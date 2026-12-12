@@ -72,7 +72,7 @@ beforeAll(async () => {
     res.statusCode = 404
     return res.end('{}')
   })
-  await new Promise((r) => stub.listen(0, '127.0.0.1', r))
+  await new Promise((r) => stub.listen(0, '0.0.0.0', r))
   process.env.EMBED_API_BASE = `http://127.0.0.1:${stub.address().port}`
   process.env.EMBED_API_KEY = 'embed-test-key'
   process.env.CHECKER_URL = `http://127.0.0.1:${stub.address().port}`

@@ -182,7 +182,7 @@ async function routerTests () {
   const app = express()
   app.use('/api/i18n', createI18nRouter({ resolveUser, allowedOrigins: [ORIGIN] }))
   const server = http.createServer(app)
-  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  await new Promise((r) => server.listen(0, '0.0.0.0', r))
   const base = `http://127.0.0.1:${server.address().port}/api/i18n`
   await new Promise((r) => setTimeout(r, 100)) // store init
 
@@ -300,7 +300,7 @@ async function proofreadTests (proofHash) {
   const app = express()
   app.use('/api/i18n', createI18nRouter({ resolveUser, allowedOrigins: [ORIGIN] }))
   const server = http.createServer(app)
-  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  await new Promise((r) => server.listen(0, '0.0.0.0', r))
   const base = `http://127.0.0.1:${server.address().port}/api/i18n`
   await new Promise((r) => setTimeout(r, 100))
   const call = async (method, p, { user, origin = ORIGIN, body, type = 'application/json' } = {}) => {

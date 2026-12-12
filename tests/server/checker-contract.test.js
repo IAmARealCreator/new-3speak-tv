@@ -106,7 +106,7 @@ describe.skipIf(!HAVE_CHECKER)('proofs pass the checker with enforcement on', ()
     app.use('/push', creq('./routes/push'))
     // eslint-disable-next-line no-unused-vars
     app.use((err, _req, res, _next) => res.status(500).json({ error: err.message }))
-    checker = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)) })
+    checker = await new Promise((resolve) => { const s = app.listen(0, '0.0.0.0', () => resolve(s)) })
     checkerUrl = `http://127.0.0.1:${checker.address().port}`
 
     api = await startApi({ fixtures: { accounts: accounts(chainAccounts.alice, chainAccounts.bob), fetch: [] } })

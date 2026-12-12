@@ -28,7 +28,7 @@ export function freePort() {
     const srv = net.createServer()
     srv.unref()
     srv.on('error', reject)
-    srv.listen(0, '127.0.0.1', () => {
+    srv.listen(0, '0.0.0.0', () => {
       const { port } = srv.address()
       srv.close(() => resolve(port))
     })
