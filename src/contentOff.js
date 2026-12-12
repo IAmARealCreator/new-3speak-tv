@@ -232,6 +232,13 @@ export function installContentOff() {
   installed = true;
   installFetch();
   patchXhr();
+  // dhive is patched through a lazy import on purpose. Importing it eagerly from
+  // the entry added a dependency edge that changed chunk initialisation order and
+  // left utils/hiveNode reading an uninitialised node list, which blanked the app
+  // ("Cannot read properties of undefined (reading 'filter')").
+  import('@hiveio/dhive')
+    .then((mod) => patchDhiveClient(mod?.Client))
+    .catch(() => { /* the app stays usable if dhive cannot be patched */ });
 }
 
 /** dhive keeps its own transport, so its post lists are emptied at Client.call. */
