@@ -39,7 +39,9 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': file.endsWith('.js') ? 'text/javascript' : 'text/html' });
   fs.createReadStream(file).pipe(res);
 });
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+// Binds on all interfaces so the same script works locally and inside a
+// container (where a 127.0.0.1-only listener is unreachable).
+await new Promise((ok) => server.listen(0, process.env.HOST || '0.0.0.0', ok));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
 function wavHeader(bytes) {
