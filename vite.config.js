@@ -223,7 +223,11 @@ export default defineConfig({
         ],
       },
       injectManifest: {
-        globPatterns: ["**/*.{html,js,css,svg}"],
+        // JS chunks are NOT precached. There are ~400 of them, and precaching them
+        // fired ~400 requests right after first paint; on the deployed host that
+        // burst is rate limited, which broke the app for a first-time visitor.
+        // sw.js keeps its runtime JS cache, so visited chunks are still cached.
+        globPatterns: ["**/*.{html,css,svg,ico,webmanifest}"],
         // Interface translations are NOT precached: that would make every visitor
         // download all 20 non-English languages in the background. The one a
         // visitor uses is fetched on demand and kept by the runtime JS cache (sw.js).
@@ -284,6 +288,12 @@ export default defineConfig({
     commonjsOptions: {
       transformMixedEsModules: true,
     },
+    // Off on purpose: the build split into ~80 chunks and emitted a modulepreload
+    // link for every one, so a single page load fired ~98 simultaneous requests.
+    // The hosting ingress rate limits that burst (429 on the entry chunk itself),
+    // leaving #root empty. Without the preload links the browser discovers the
+    // same chunks through the import graph, in smaller waves.
+    modulePreload: false,
     rollupOptions: {
       output: {
         // Translation chunks (src/locales/<lang>/*.json, lazy-loaded per language)
