@@ -15,7 +15,7 @@
 
 import axios from 'axios';
 import { Client } from '@hiveio/dhive';
-import { HIVE_KNOWN_NODES, HIVE_NODE_CHOICE, HIVE_NODE_CHOICE_KEY } from './config';
+import { HIVE_KNOWN_NODES, HIVE_NODE_CHOICE, HIVE_NODE_CHOICE_KEY } from './hiveNodes';
 
 // v2: the probe now also requires hivemind, so old (possibly hivemind-less)
 // pins from a previous build must not be trusted.
