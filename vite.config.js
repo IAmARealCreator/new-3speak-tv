@@ -330,10 +330,7 @@ export default defineConfig({
         // leaves #root empty. These modules are already loaded eagerly by the
         // shell, so grouping them costs no extra bytes — just far fewer requests.
         manualChunks(id) {
-          if (id.includes("node_modules")) return;
           if (/[\\/]src[\\/](utils|lib|hooks)[\\/]/.test(id)) return "app-shared";
-        },
-        manualChunks(id) {
           if (!id.includes("node_modules")) return;
 
           // axios gets its own chunk. utils/hiveNode.js is a shared chunk (nearly
