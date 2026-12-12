@@ -5,6 +5,15 @@ import './polyfills';
 import './checkerRouting';
 // Third: hide the accounts on @hiveio's blacklist from every answer the app gets.
 import './hiveBlacklistRouting';
+// Fourth: this deployment carries no video and no channel content. The app, its
+// routes, its layout and its styles are untouched — only the content lists in
+// the answers it receives come back empty, so every page shows its own empty
+// state instead of videos or channels. See contentOff.js.
+import { Client as HiveClient } from '@hiveio/dhive';
+import { installContentOff, patchDhiveClient as patchContentDhive } from './contentOff';
+
+installContentOff();
+patchContentDhive(HiveClient);
 
 // Dev (preview.3speak.tv) is served live by the Vite dev server and registers
 // NO service worker. But a stale SW from this origin's previous static (dist)
